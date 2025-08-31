@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mahalle Ligi Canlı Puan Tablosu</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+    --primary: #4CAF50;
+    --secondary: #2196F3;
+    --dark: #111;
+    --darker: #0a0a0a;
+    --light: #fff;
+    --gray: #555;
+    --light-gray: #777;
+    --table-even: #1a1a1a;
+    --table-header: #222;
+    --danger: #f44336;
+    --warning: #ff9800;
+    --success: #4CAF50;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background-color: var(--dark);
+    color: var(--light);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+h1 {
+    color: var(--primary);
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.subtitle {
+    color: var(--light-gray);
+    font-size: 1.1rem;
+}
+
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary { background-color: var(--primary); color: white; }
+.btn-primary:hover { background-color: #45a049; transform: translateY(-2px); }
+
+.btn-secondary { background-color: var(--secondary); color: white; }
+.btn-secondary:hover { background-color: #0b7dda; transform: translateY(-2px); }
+
+.btn-danger { background-color: var(--danger); color: white; }
+.btn-danger:hover { background-color: #d32f2f; transform: translateY(-2px); }
+
+.card {
+    background-color: var(--darker);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--light-gray);
+    font-weight: bold;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px;
+    border-radius: 5px;
+    border: 1px solid var(--gray);
+    background-color: var(--dark);
+    color: var(--light);
+    font-size: 1rem;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.3);
+}
+
+.table-container {
+    overflow-x: auto;
+    margin-bottom: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    min-width: 800px;
+}
+
+table, th, td { border: 1px solid var(--gray); }
+
+th, td { padding: 12px; text-align: center; }
+
+th {
+    background-color: var(--table-header);
+    color: var(--light);
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+tr:nth-child(even) { background-color: var(--table-even); }
+tr:hover { background-color: #252525; }
+
+.positive { color: var(--success); font-weight: bold; }
+.negative { color: var(--danger); font-weight: bold; }
+.neutral { color: var(--warning); font-weight: bold; }
+
+.puan { font-weight: bold; background-color: rgba(76, 175, 80, 0.2); }
+
+.leader-badge {
+    display: inline-block;
+    background-color: gold;
+    color: black;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    line-height: 25px;
+    text-align: center;
+    margin-right: 5px;
+    font-weight: bold;
+}
+
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    background-color: var(--success);
+    color: white;
+    border-radius: 5px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+}
+
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.error { background-color: var(--danger); }
+
+@media (max-width: 768px) {
+    .controls { flex-direction: column; }
+    .form-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 2rem; }
+}
+
+.team-name { text-align: left; font-weight: bold; }
+.team-name span { display: inline-flex; align-items: center; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1><i class="fas fa-futbol"></i> Mahalle Ligi Canlı Puan Tablosu</h1>
+    <p class="subtitle">Maç sonuçlarını girerek puan tablosunu otomatik güncelleyin</p>
+</header>
+
+<div class="controls">
+    <button class="btn btn-primary" onclick="exportData()">
+        <i class="fas fa-download"></i> Verileri İndir
+    </button>
+    <button class="btn btn-secondary" onclick="importData()">
+        <i class="fas fa-upload"></i> Verileri Yükle
+    </button>
+    <button class="btn btn-danger" onclick="resetData()">
+        <i class="fas fa-trash"></i> Tabloyu Sıfırla
+    </button>
+</div>
+
+<div class="card">
+    <h2><i class="fas fa-plus-circle"></i> Yeni Maç Ekle</h2>
+    <form id="macForm" class="form-grid">
+        <div class="form-group">
+            <label for="takim1">Takım 1</label>
+            <input type="text" id="takim1" class="form-control" placeholder="Takım 1" list="teams">
+        </div>
+        <div class="form-group">
+            <label for="gol1">Takım 1 Gol</label>
+            <input type="number" id="gol1" class="form-control" placeholder="Gol" min="0">
+        </div>
+        <div class="form-group">
+            <label for="takim2">Takım 2</label>
+            <input type="text" id="takim2" class="form-control" placeholder="Takım 2" list="teams">
+        </div>
+        <div class="form-group">
+            <label for="gol2">Takım 2 Gol</label>
+            <input type="number" id="gol2" class="form-control" placeholder="Gol" min="0">
+        </div>
+        <div class="form-group" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fas fa-check"></i> Maçı Ekle
+            </button>
+        </div>
+    </form>
+    <datalist id="teams"></datalist>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Sıra</th>
+                <th>Takım</th>
+                <th>O</th>
+                <th>G</th>
+                <th>B</th>
+                <th>M</th>
+                <th>AG</th>
+                <th>YG</th>
+                <th>A</th>
+                <th>P</th>
+            </tr>
+        </thead>
+        <tbody id="puan-tbody"></tbody>
+    </table>
+</div>
+
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toast-message">İşlem başarılı!</span>
+</div>
+
+<input type="file" id="import-file" accept=".json" style="display: none;">
+
+<script>
+let takimlar = [
+    {ad:"İmparator FC", oynananMac:0, galibiyet:0, beraberlik:0, maglubiyet:0, atilanGol:0, yenenGol:0, puan:0},
+    {ad:"Oyun Bozanlar", oynananMac:0, galibiyet:0, beraberlik:0, maglubiyet:0, atilanGol:0, yenenGol:0, puan:0},
+    {ad:"Gol Kralları", oynananMac:0, galibiyet:0, beraberlik:0, maglubiyet:0, atilanGol:0, yenenGol:0, puan:0},
+    {ad:"Fırtına Spor", oynananMac:0, galibiyet:0, beraberlik:0, maglubiyet:0, atilanGol:0, yenenGol:0, puan:0},
+    {ad:"Şampiyonlar", oynananMac:0, galibiyet:0, beraberlik:0, maglubiyet:0, atilanGol:0, yenenGol:0, puan:0}
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadData();
+    updateTeamDatalist();
+    tabloGuncelle();
+});
+
+function averaj(t){ return t.atilanGol - t.yenenGol; }
+
+function updateTeamDatalist(){
+    const datalist = document.getElementById('teams');
+    datalist.innerHTML = '';
+    takimlar.forEach(t=>{
+        const option = document.createElement('option');
+        option.value = t.ad;
+        datalist.appendChild(option);
+    });
+}
+
+function tabloGuncelle(){
+    const tbody = document.getElementById("puan-tbody");
+    tbody.innerHTML = "";
+    
+    let sirali = [...takimlar].sort((a,b)=> b.puan !== a.puan ? b.puan - a.puan : averaj(b)-averaj(a));
+    
+    sirali.forEach((t,i)=>{
+        const avg = averaj(t);
+        let avgClass = avg>0?'positive':avg<0?'negative':'neutral';
+        let row = `<tr>
+            <td>${i+1}${i===0?' <i class="fas fa-trophy" style="color:gold;"></i>':''}</td>
+            <td class="team-name"><span>${i<3?`<span class="leader-badge">${i+1}</span>`:''}${t.ad}</span></td>
+            <td>${t.oynananMac}</td>
+            <td>${t.galibiyet}</td>
+            <td>${t.beraberlik}</td>
+            <td>${t.maglubiyet}</td>
+            <td>${t.atilanGol}</td>
+            <td>${t.yenenGol}</td>
+            <td class="${avgClass}">${avg}</td>
+            <td class="puan">${t.puan}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+    });
+    saveData();
+}
+
+function showToast(msg, isError=false){
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toast-message');
+    toastMessage.textContent = msg;
+    isError ? toast.classList.add('error') : toast.classList.remove('error');
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),3000);
+}
+
+function saveData(){ 
+    localStorage.setItem('mahalleLigiData',JSON.stringify(takimlar)); 
+}
+
+function loadData(){
+    const saved = localStorage.getItem('mahalleLigiData');
+    if(saved){ 
+        try{ 
+            takimlar = JSON.parse(saved); 
+            showToast('Veriler yüklendi!'); 
+        } catch(e){ 
+            showToast('Veri yükleme hatası!', true); 
+        }
+    }
+}
+
+function exportData(){
+    const dataStr = JSON.stringify(takimlar, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+encodeURIComponent(dataStr);
+    const link = document.createElement('a');
+    link.setAttribute('href', dataUri);
+    link.setAttribute('download', 'mahalle_ligi_verileri.json');
+    link.click();
+    showToast('Veriler indirildi!');
+}
+
+function importData(){ document.getElementById('import-file').click(); }
+
+document.getElementById('import-file').addEventListener('change', e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+        try{
+            const imported = JSON.parse(ev.target.result);
+            if(Array.isArray(imported)){
+                takimlar = imported;
+                saveData();
+                updateTeamDatalist();
+                tabloGuncelle();
+                showToast('Veriler yüklendi!');
+            } else throw new Error('Geçersiz format');
+        } catch(err){
+            showToast('Geçersiz dosya formatı!', true);
+        }
+    }
+    reader.readAsText(file);
+    e.target.value = '';
+});
+
+function resetData(){
+    if(confirm('Tüm veriler sıfırlanacak. Emin misiniz?')){
+        takimlar = [
+            {ad:"İmparator FC", oynananMac:0, galibiyet:0, beraberlik:0, maglubiyet:0, atilanGol:0, yenenGol:0, puan:0},
+            {ad:"Oyun Bozanlar", oynananMac:0, galibiyet:0, beraberlik:0, maglubiyet:0, atilanGol:0, yenenGol:0, puan:0},
+            {ad:"Gol Kralları", oynananMac:0, galibiyet:0, beraberlik:0, maglubiyet:0, atilanGol:0, yenenGol:0, puan:0},
+            {ad:"Fırtına Spor", oynananMac:0, galibiyet:0, beraberlik:0, maglubiyet:0, atilanGol:0, yenenGol:0, puan:0},
+            {ad:"Şampiyonlar", oynananMac:0, galibiyet:0, beraberlik:0, maglubiyet:0, atilanGol:0, yenenGol:0, puan:0}
+        ];
+        saveData();
+        tabloGuncelle();
+        showToast('Tüm veriler sıfırlandı!');
+    }
+}
+
+document.getElementById("macForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const t1Ad = document.getElementById("takim1").value.trim();
+    const t2Ad = document.getElementById("takim2").value.trim();
+    const gol1 = parseInt(document.getElementById("gol1").value);
+    const gol2 = parseInt(document.getElementById("gol2").value);
+
+    if(!t1Ad || !t2Ad || isNaN(gol1) || isNaN(gol2)){
+        showToast("Lütfen tüm alanları doldurun!", true);
+        return;
+    }
+    if(t1Ad === t2Ad){
+        showToast("Aynı takımı giremezsiniz!", true);
+        return;
+    }
+    if(gol1 < 0 || gol2 < 0){
+        showToast("Gol sayısı negatif olamaz!", true);
+        return;
+    }
+
+    const t1 = takimlar.find(t => t.ad.toLowerCase() === t1Ad.toLowerCase());
+    const t2 = takimlar.find(t => t.ad.toLowerCase() === t2Ad.toLowerCase());
+
+    if(!t1 || !t2){
+        showToast("Takım isimlerini kontrol edin!", true);
+        return;
+    }
+
+    t1.oynananMac++; t2.oynananMac++;
+    t1.atilanGol += gol1; t1.yenenGol += gol2;
+    t2.atilanGol += gol2; t2.yenenGol += gol1;
+
+    if(gol1 > gol2){ t1.galibiyet++; t1.puan += 3; t2.maglubiyet++; }
+    else if(gol2 > gol1){ t2.galibiyet++; t2.puan += 3; t1.maglubiyet++; }
+    else{ t1.beraberlik++; t2.beraberlik++; t1.puan++; t2.puan++; }
+
+    document.getElementById("takim1").value = "";
+    document.getElementById("takim2").value = "";
+    document.getElementById("gol1").value = "";
+    document.getElementById("gol2").value = "";
+
+    tabloGuncelle();
+    showToast(`Maç eklendi: ${t1Ad} ${gol1}-${gol2} ${t2Ad}`);
+});
+</script>
+</body>
+</html>
